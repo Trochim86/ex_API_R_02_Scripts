@@ -1,0 +1,52 @@
+	public void DeleteViews()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = uidoc.Document;	
+			
+			ViewDrafting newView = null;
+			
+			using (TransactionGroup tg = new TransactionGroup(doc, "Delete Views"))
+			{
+				tg.Start();
+				// create new empty drafting view so that will not be deleted
+				using (Transaction t = new Transaction(doc, "Create drafting view"))
+				{
+					t.Start();
+					newView = doc.Create.NewViewDrafting();
+					newView.Name = "RVT has been cleaned at " + DateTime.Now.ToString().Replace(":","-").Replace("/","_");
+					t.Commit();
+				}
+				
+				// activate this new view
+				uidoc.ActiveView = newView;
+				
+				using (Transaction t = new Transaction(doc, "Delete"))
+				{
+					t.Start();
+					
+					// create a loop in which all views will be deleted
+					while (true)
+					{
+						// build a list of all views, excluding
+						// - the newly created drafting view
+						// - views with ViewType = ProjectBrowser, SystemBrowser, Undefined, and Internal
+						// - view templates
+						IList<View> viewlist = new FilteredElementCollector(doc)
+							.OfClass(typeof(View))
+							.Cast<View>()
+							.Where(q => q.Id != newView.Id && q.ViewType != ViewType.ProjectBrowser && q.ViewType != ViewType.SystemBrowser && q.ViewType != ViewType.Undefined && q.ViewType != ViewType.Internal && q.IsTemplate == false)
+							.ToList();
+						
+						// if this view list is empty, break out of the while loop
+						if (viewlist.Count == 0)
+							break;
+						
+						// delete the first view in the list
+						doc.Delete(viewlist.First().Id);
+					}
+					
+					t.Commit();
+				}
+				tg.Assimilate();
+			}
+		}

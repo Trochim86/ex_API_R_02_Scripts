@@ -1,0 +1,37 @@
+// can you filter the Drafting Views that have CADlink elements?
+public void draftingViewsWithLinks()
+{
+	Document doc = this.ActiveUIDocument.Document;
+	
+	IEnumerable<Element> allImports = new FilteredElementCollector(doc)
+		.OfClass(typeof(ImportInstance));
+
+	// By adding the Cast, the imports are converted from the more generic 'Element' class
+	// to the ImportInstance class
+	// This lets us access the ImportInstance.IsLinked Property 
+	IEnumerable<Element> allImportsThatAreLinked = new FilteredElementCollector(doc)
+		.OfClass(typeof(ImportInstance))
+		.Cast<ImportInstance>()
+		.Where(q => q.IsLinked);
+						
+	// Here the Where clause is expanded so that the results contain only the ImportInstances
+	// whose 'owner view' is a drafting view
+	IEnumerable<Element> allImportsThatAreLinkedAndOwnedByDraftingViews = new FilteredElementCollector(doc)
+		.OfClass(typeof(ImportInstance))
+		.Cast<ImportInstance>()
+		.Where(q => q.IsLinked && doc.GetElement(q.OwnerViewId) is ViewDrafting);
+	
+	// Adding the Select clause changes what items the list contains
+	// Instead of getting a list of imports, we now get a list of the Views that own the imports
+	// https://www.dotnetperls.com/select
+	// https://www.tutorialspoint.com/chash-linq-select-method
+	IEnumerable<Element> viewsThatContainLinkedImports = new FilteredElementCollector(doc)
+		.OfClass(typeof(ImportInstance))
+		.Cast<ImportInstance>()
+		.Where(q => q.IsLinked && doc.GetElement(q.OwnerViewId) is ViewDrafting)
+		.Select(q => doc.GetElement(q.OwnerViewId));
+
+//			 A view can have more than one linked import, so Distinct is used to remove duplicates
+//			 string.Join returns a string that has the delimiter inserted between each item in the list
+	 TaskDialog.Show("Views", string.Join(",", viewsThatContainLinkedImports.Select(q => q.Name).Distinct()));
+}

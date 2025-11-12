@@ -1,0 +1,27 @@
+	public void deletionElements()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = uidoc.Document;
+			Element e = doc.GetElement(uidoc.Selection.PickObject(ObjectType.Element,"Pick element to see deletion children"));
+			IList<ElementId> ids = new List<ElementId>();
+			using (Transaction t = new Transaction(doc,"temp"))
+			{
+				t.Start();
+				
+				// doc.Delete returns the set of all elements that will be deleted as a result of deleting the specified element
+				ids = doc.Delete(e.Id).ToList();
+				
+				// rollback the transaction to undo the element deletion
+				t.RollBack();
+			}
+			
+			// create a SelElementSet with the elements that would have been deleted
+			SelElementSet selset = SelElementSet.Create();
+			foreach (ElementId id in ids)
+			{
+				selset.Add(doc.GetElement(id));
+			}
+			
+			// set the selected items to be those elements in the SelElementSet
+			uidoc.Selection.Elements = selset;
+		}

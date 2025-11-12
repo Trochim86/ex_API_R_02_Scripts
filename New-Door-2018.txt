@@ -1,0 +1,29 @@
+public void NewDoor()
+{
+	UIDocument uidoc = this.ActiveUIDocument;
+	Document doc = this.ActiveUIDocument.Document;
+	
+	Level l = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().OrderBy(q => q.Elevation).First();
+	Family f = new FilteredElementCollector(doc).OfClass(typeof(Family)).Cast<Family>()
+		.FirstOrDefault(q => q.FamilyCategoryId.IntegerValue == (int)BuiltInCategory.OST_Doors
+		                && q.Name == "Single-Flush") as Family;
+	
+	if (f == null)
+	{
+		TaskDialog.Show("Error", "no family");
+		return;	
+	}
+	
+	FamilySymbol fs = f.GetFamilySymbolIds().Select(q => doc.GetElement(q)).Cast<FamilySymbol>().First(q => q.Name == "36\" x 84\"");
+	Reference r = uidoc.Selection.PickObject(ObjectType.Element,"Pick point on wall");
+	XYZ point = r.GlobalPoint;
+	Element host = doc.GetElement(r);
+	
+	using (Transaction t = new Transaction(doc,"Create Family Instance"))
+	{
+		t.Start();
+		FamilyInstance fi = doc.Create.NewFamilyInstance
+			(point, fs, host, l, Autodesk.Revit.DB.Structure.StructuralType.NonStructural);
+		t.Commit();
+	}
+}

@@ -1,0 +1,26 @@
+		public void SelectionException()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = uidoc.Document;
+			
+			Reference myRef = null;
+			
+			try
+			{
+				myRef = uidoc.Selection.PickObject(ObjectType.Element);
+			}
+			
+			catch (Autodesk.Revit.Exceptions.OperationCanceledException)
+			{
+				return;
+			}
+			catch (Autodesk.Revit.Exceptions.ArgumentOutOfRangeException)
+			{
+
+			}
+	
+			if (myRef == null)
+				return;
+				
+			Element e = doc.GetElement(myRef);
+		}

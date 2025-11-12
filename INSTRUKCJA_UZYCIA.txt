@@ -1,0 +1,194 @@
+===============================================================================
+    AUTOMATYCZNY GENERATOR DOKUMENTACJI REVIT API
+    Instrukcja użycia w 3 krokach
+===============================================================================
+
+KROK 1: WYBIERZ METODĘ URUCHOMIENIA
+------------------------------------
+
+METODA A - PODWÓJNE KLIKNIĘCIE (NAJŁATWIEJSZA):
+   1. Znajdź plik: GENERUJ_DOKUMENTACJE.bat
+   2. Kliknij na nim podwójnie
+   3. Gotowe!
+
+METODA B - PYTHON:
+   1. Otwórz terminal/cmd w tym katalogu
+   2. Wpisz: python generate_docs.py
+   3. Naciśnij Enter
+
+METODA C - POWERSHELL:
+   1. Kliknij prawym na pliku generate_docs.ps1
+   2. Wybierz "Uruchom w PowerShell"
+   3. Lub w PowerShell wpisz: .\generate_docs.ps1
+
+
+KROK 2: POCZEKAJ NA ZAKOŃCZENIE
+--------------------------------
+
+Generator przetworzy wszystkie 29 skryptów i wyświetli postęp:
+
+   [06] Generuję: Make Lines... OK
+   [07] Generuję: Analytical Model... OK
+   [08] Generuję: Topo Create Edit... OK
+   ...
+   [34] Generuję: Learn Revit API... OK
+
+   [OK] Wygenerowano: 29/29 plików
+   [INFO] Lokalizacja: ...\DOCS
+
+
+KROK 3: PRZEGLĄDAJ DOKUMENTACJĘ
+--------------------------------
+
+Otwórz katalog DOCS/ i znajdziesz 29 plików:
+
+   06_Make_Lines_.md
+   07_Analytical_Model_To_Model_Curves.md
+   08_Topo_Create_Edit.md
+   ... (26 więcej) ...
+   34_Learn_The_Revit_API_Visual_Studio_Files_.md
+
+
+CZYTANIE DOKUMENTACJI:
+----------------------
+
+OPCJA 1 - Visual Studio Code (zalecane):
+   - Otwórz VS Code
+   - File > Open Folder > wybierz DOCS/
+   - Kliknij na dowolny plik .md
+
+OPCJA 2 - Notatnik:
+   - Otwórz plik .md w Notatniku
+   - Markdown będzie czytelny jako tekst
+
+OPCJA 3 - GitHub/GitLab:
+   - Wrzuć pliki do repozytorium
+   - GitHub automatycznie sformatuje markdown
+
+OPCJA 4 - Dedykowany edytor Markdown:
+   - Typora (płatny, najlepszy)
+   - Obsidian (darmowy)
+   - MarkText (darmowy, open source)
+
+
+CO ZNAJDUJE SIĘ W DOKUMENTACJI?
+-------------------------------
+
+Każdy plik zawiera:
+   ✓ Metadane (nazwa, typ, kategoria)
+   ✓ Szczegółowy opis funkcjonalności
+   ✓ Listę głównych komponentów
+   ✓ Użyte klasy Revit API
+   ✓ Interfejsy i namespaces
+   ✓ Parametry wejściowe/wyjściowe
+   ✓ Przypadki użycia
+   ✓ Szczegóły implementacji
+   ✓ Najlepsze praktyki
+   ✓ Ostrzeżenia i uwagi
+   ✓ Pełny kod źródłowy
+
+
+LISTA WSZYSTKICH 29 SKRYPTÓW:
+-----------------------------
+
+06. Make Lines - Tworzenie Geometrii
+07. Analytical Model To Model Curves - Model Analityczny
+08. Topo Create Edit - Topografia
+09. Element Intersect Element - Geometria i Analiza
+10. NewDesk 2018 - Tworzenie Instancji Rodzin
+11. New Door 2018 - Tworzenie Instancji Rodzin
+12. Family Type Parameter - Zarządzanie Rodzinami
+13. Dynamic Model Update - Updaters
+14. Wall Modification Updater - Updaters i Events
+15. Prevent Save As Local - Worksharing i Events
+16. Ribbon UI - Interfejs Użytkownika
+17. External Command - Podstawy API
+18. External Command Task Dialog - Interfejs Użytkownika
+19. Pulldown Buttons - Interfejs Użytkownika
+20. My New Form - Windows Forms
+21. Run External Command - Wzorce Projektowe
+22. Finding Nearest Level - Zapytania i Wyszukiwanie
+23. Nearest Column - Geometria i Wyszukiwanie
+24. Drafting Views CAD Links - Widoki i Linki
+25. Get Element Workset - Worksharing
+26. Location - Geometria
+27. Reference Intersector - Geometria i Raycasting
+28. Set Project Units - Konfiguracja Projektu
+29. Extensible Storage - Przechowywanie Danych
+30. Warnings Handler - Obsługa Błędów
+31. Delete All Views - Zarządzanie Widokami
+32. Deletion Elements - Usuwanie Elementów
+33. Boost Your BIM Manifest - Konfiguracja Addin
+34. Learn Revit API VS Files - Projekt Visual Studio
+
+
+ROZWIĄZYWANIE PROBLEMÓW:
+-----------------------
+
+PROBLEM: "Python nie jest rozpoznawany"
+ROZWIĄZANIE: Użyj pliku .bat lub PowerShell
+
+PROBLEM: "Nie mam uprawnień do PowerShell"
+ROZWIĄZANIE: W PowerShell jako admin wpisz:
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+PROBLEM: "Generator nie znajduje plików"
+ROZWIĄZANIE: Uruchom generator z katalogu ze skryptami
+
+PROBLEM: "Znaki polskie się sypią"
+ROZWIĄZANIE: Otwórz plik w edytorze z UTF-8 (VS Code, Notepad++)
+
+
+DODATKOWE PLIKI POMOCNICZE:
+--------------------------
+
+README_GENERATOR.md  - Pełna dokumentacja generatora
+QUICK_START.md       - Szybki start (po angielsku)
+INSTRUKCJA_UZYCIA.txt - Ten plik
+
+
+DOSTOSOWYWANIE:
+--------------
+
+Aby dodać nowy skrypt do dokumentacji:
+
+1. Edytuj plik generate_docs.py
+2. Znajdź sekcję scripts_config (około linii 550)
+3. Dodaj nowy wpis:
+
+   {
+       'number': '35',
+       'file': 'Nazwa+Pliku',
+       'title': 'Tytuł Skryptu',
+       'type': 'C#',
+       'category': 'Kategoria'
+   }
+
+4. Zapisz i uruchom ponownie generator
+
+
+DODATKOWE ZASOBY:
+----------------
+
+Dokumentacja Revit API:
+   https://www.revitapidocs.com/
+
+Forum Revit API:
+   https://forums.autodesk.com/t5/revit-api-forum/bd-p/160
+
+Blog The Building Coder:
+   https://thebuildingcoder.typepad.com/
+
+Narzędzia deweloperskie:
+   - RevitLookup (inspekcja elementów)
+   - pyRevit (framework Python)
+   - Revit Python Shell (REPL)
+
+
+===============================================================================
+Data utworzenia: 2025-11-12
+Wersja: 1.0
+Autor: Claude Code (Anthropic)
+===============================================================================
+
+Powodzenia w nauce Revit API!

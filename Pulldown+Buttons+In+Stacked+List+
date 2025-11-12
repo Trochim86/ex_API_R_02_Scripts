@@ -1,0 +1,30 @@
+string myRibbon = "Boost Your BIM";
+application.CreateRibbonTab(myRibbon);
+
+RibbonPanel panelA = application.CreateRibbonPanel(myRibbon, "A");
+
+PulldownButtonData pullDownData1 = new PulldownButtonData("My PullDown1", "My PullDown1");
+PulldownButtonData pullDownData2 = new PulldownButtonData("My PullDown2", "My PullDown2");
+PulldownButtonData pullDownData3 = new PulldownButtonData("My PullDown3", "My PullDown3");
+IList<RibbonItem> stackedList = panelA.AddStackedItems(pullDownData1, pullDownData2, pullDownData3);
+
+// for brevity, this example reuses these 3 buttons in each dropdown
+// in real life you would create new PushButtonData elements for each button in each dropdown
+PushButtonData pbdataOne = new PushButtonData("1", "Item 1", dll, "BoostYourBIM.One");
+PushButtonData pbdataTwo = new PushButtonData("2", "Item 2", dll, "BoostYourBIM.Two");
+PushButtonData pbdataThree = new PushButtonData("3", "Item 3", dll, "BoostYourBIM.Three");
+
+PulldownButton pullDownButton1 = (PulldownButton)stackedList[0];
+PushButton mPushButton1 = pullDownButton1.AddPushButton(pbdataOne);
+PushButton mPushButton2 = pullDownButton1.AddPushButton(pbdataTwo);
+PushButton mPushButton3 = pullDownButton1.AddPushButton(pbdataThree);
+
+PulldownButton pullDownButton2 = (PulldownButton)stackedList[1];
+PushButton mPushButton21 = pullDownButton2.AddPushButton(pbdataOne);
+PushButton mPushButton22 = pullDownButton2.AddPushButton(pbdataTwo);
+PushButton mPushButton23 = pullDownButton2.AddPushButton(pbdataThree);
+
+PulldownButton pullDownButton3 = (PulldownButton)stackedList[2];
+PushButton mPushButton31 = pullDownButton3.AddPushButton(pbdataOne);
+PushButton mPushButton32 = pullDownButton3.AddPushButton(pbdataTwo);
+PushButton mPushButton33 = pullDownButton3.AddPushButton(pbdataThree);

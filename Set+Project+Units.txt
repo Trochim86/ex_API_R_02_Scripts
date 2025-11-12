@@ -1,0 +1,25 @@
+public void setUnits()
+{
+	Document doc = this.Document;
+	Units units = doc.GetUnits();
+	
+	FormatOptions foLength = units.GetFormatOptions(UnitType.UT_Length);
+	foLength.DisplayUnits = DisplayUnitType.DUT_MILLIMETERS;
+	foLength.UnitSymbol = UnitSymbolType.UST_MM;
+	foLength.Accuracy = 10;
+	
+	FormatOptions foVolume = units.GetFormatOptions(UnitType.UT_Volume);
+	foVolume.DisplayUnits = DisplayUnitType.DUT_CUBIC_METERS;
+	foVolume.UnitSymbol = UnitSymbolType.UST_NONE;
+	
+	units.SetFormatOptions(UnitType.UT_Length, foLength);
+	units.SetFormatOptions(UnitType.UT_Volume, foVolume);
+	
+	using(Transaction t = new Transaction(doc, "set units"))
+	{
+		t.Start();
+		doc.SetUnits(units);
+		t.Commit();
+	}
+	
+}

@@ -1,0 +1,11 @@
+		public void getElementWorkset()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = uidoc.Document;
+			
+			Element e = doc.GetElement(uidoc.Selection.PickObject(ObjectType.Element));
+			WorksetId workId = e.WorksetId;
+			WorksetTable table = doc.GetWorksetTable();
+			Workset workset = table.GetWorkset(workId);
+			TaskDialog.Show("Element", e.Name + Environment.NewLine + e.Id + Environment.NewLine + workset.Name + " - " + workset.Owner);
+		}

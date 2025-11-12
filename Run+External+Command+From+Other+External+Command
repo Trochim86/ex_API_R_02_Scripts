@@ -1,0 +1,50 @@
+// The question was asked "In this ribbon example you've got a button that performs function "one" and a button for function "two". Is it possible to create a third button that runs the two functions consecutively?"
+
+// The code below shows a solution that involves moving the implementation of each command out of the body of the IExternalCommand class and into a method of an "implementation" class
+
+    public static class implementation
+    {
+        public static void a()
+        {
+            TaskDialog.Show("a", "a");
+        }
+
+        public static void b()
+        {
+            TaskDialog.Show("b", "b");
+        }
+    }
+
+    [Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.Manual)]
+    public class a : IExternalCommand
+    {
+        static AddInId appId = new AddInId(new Guid("B37a12A3-721A-4207-8C1A-891189513353"));
+        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elementSet)
+        {
+            implementation.a();
+            return Result.Succeeded;
+        }
+    }
+
+    [Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.Manual)]
+    public class b : IExternalCommand
+    {
+        static AddInId appId = new AddInId(new Guid("B37b12A3-721A-4207-8C1A-891189513353"));
+        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elementSet)
+        {
+            implementation.b();
+            return Result.Succeeded;
+        }
+    }
+
+    [Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.Manual)]
+    public class c : IExternalCommand
+    {
+        static AddInId appId = new AddInId(new Guid("B37b12A3-721A-4107-8C1A-891189513353"));
+        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elementSet)
+        {
+            implementation.a();
+            implementation.b();
+            return Result.Succeeded;
+        }
+    }

@@ -1,0 +1,22 @@
+		public void AnalyticalModelToLines()
+        {
+            Document doc = this.ActiveUIDocument.Document;
+            using (Transaction t = new Transaction(doc, "Lines for Analytical Model"))
+            {
+                t.Start();
+                foreach (Element e in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+                {
+                    AnalyticalModel am = e.GetAnalyticalModel();
+                    if (am == null)
+                        continue;
+                    foreach (Curve curve in am.GetCurves(AnalyticalCurveType.ActiveCurves))
+                    {
+                        if (curve is Line)
+                        {
+                            MakeLine(doc, curve.get_EndPoint(0), curve.get_EndPoint(1));
+                        }
+                    }
+                }
+                t.Commit();
+            }
+        }

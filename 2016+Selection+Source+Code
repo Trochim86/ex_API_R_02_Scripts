@@ -1,0 +1,22 @@
+		public void SetSelectedElements()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;		
+			Document doc = this.ActiveUIDocument.Document;
+			
+			uidoc.Selection.SetElementIds(new FilteredElementCollector(doc).OfClass(typeof(Wall)).ToElementIds());
+			uidoc.RefreshActiveView();
+		}
+		
+		public void SelectedElements()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = this.ActiveUIDocument.Document;
+			string s = "";
+			ICollection<ElementId> ids = uidoc.Selection.GetElementIds();
+			foreach (ElementId id in ids)
+			{
+				Element e = doc.GetElement(id);
+				s += e.Name + Environment.NewLine;
+			}
+			TaskDialog.Show("Elements", ids.Count + Environment.NewLine + s);
+		}

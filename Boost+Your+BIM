@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>ribbonUI</Name>
+    <Assembly>C:\Users\harry_000\Documents\repos\BoostYourBIM\BoostYourBIM\bin\Debug\BoostYourBIM.dll</Assembly>
+    <AddInId>b31111f3-772b-4207-8b1a-891689513353</AddInId>
+    <FullClassName>BoostYourBIM.ribbonUI</FullClassName>
+    <VendorId>BYBM</VendorId>
+  </AddIn>
+</RevitAddIns>

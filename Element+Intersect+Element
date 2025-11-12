@@ -1,0 +1,119 @@
+using Autodesk.Revit.DB.Analysis;
+
+		public void NearestColumn_ElementIntersectsSolid()
+		{
+			Document doc = this.ActiveUIDocument.Document;
+			Application app = this.Application;
+			UIDocument uidoc  = this.ActiveUIDocument;
+			
+			XYZ xyzOfInterest = new XYZ(0,0,0);
+			
+	        // Use the standard global coordinate system as a frame, translated to the sphere centre.
+            Frame frame = new Frame(xyzOfInterest, XYZ.BasisX, XYZ.BasisY, XYZ.BasisZ);
+            
+            bool foundColumns = false;
+            double limit = 100;
+            for (double radius = 1; radius < limit; radius = radius + 3.0)
+            {
+	            // Create a vertical half-circle loop in the frame location.
+	            CurveLoop halfCircle = new CurveLoop();
+	            Arc arc = app.Create.NewArc(
+	            		xyzOfInterest.Subtract(XYZ.BasisZ.Multiply(radius)),
+                       	xyzOfInterest.Add(XYZ.BasisZ.Multiply(radius)),
+                       	xyzOfInterest.Add(XYZ.BasisX.Multiply(radius)));
+	            halfCircle.Append(arc);
+	            
+	            Line line = app.Create.NewLineBound(arc.get_EndPoint(1), arc.get_EndPoint(0));
+	            halfCircle.Append(line);
+	
+	            List<CurveLoop> loops = new List<CurveLoop>(1);
+	            loops.Add(halfCircle);
+	
+	            Solid solid = GeometryCreationUtilities.CreateRevolvedGeometry(frame, loops, 0, 2 * Math.PI);
+	            
+	            PaintSolid(doc, solid, 1.0);
+	            
+	            IEnumerable<Element> columns = new FilteredElementCollector(doc)
+	            	.OfClass(typeof(FamilyInstance))
+	            	.OfCategory(BuiltInCategory.OST_StructuralColumns)
+	            	.WherePasses(new ElementIntersectsSolidFilter(solid));
+	            
+	            if (columns.Count() > 0)
+	            {
+	            	SelElementSet selSet = SelElementSet.Create();
+	            	foreach (Element e in columns)
+	            	{
+						selSet.Add(e);
+	            	}
+					uidoc.Selection.Elements = selSet;
+					uidoc.RefreshActiveView();
+					foundColumns = true;
+					TaskDialog.Show("Info","Found " + columns.Count() + " column(s) within " + radius + " feet of point " + xyzOfInterest.ToString());
+	            	break;
+	            }
+            }
+            
+            if (!foundColumns)
+            {
+            	TaskDialog.Show("Error", "No columns found within " + limit + " feet.");
+            }
+		}
+		
+		public static void PaintSolid( Document doc, Solid solid, double value )
+        {
+          Application app = doc.Application;
+          View view = doc.ActiveView;
+
+          if( view.AnalysisDisplayStyleId == ElementId.InvalidElementId )
+          {
+            CreateAVFDisplayStyle( doc, view );
+          }
+
+          SpatialFieldManager sfm = SpatialFieldManager.GetSpatialFieldManager( view );
+          if( sfm == null ) sfm = SpatialFieldManager.CreateSpatialFieldManager( view, 1 );
+          sfm.Clear();
+
+            IList<int> results = sfm.GetRegisteredResults();
+
+            AnalysisResultSchema resultSchema1 = new AnalysisResultSchema( "PaintedSolid2", "Description" );
+            int schemaId = sfm.RegisterResult( resultSchema1 );
+
+          foreach( Face face in solid.Faces )
+          {
+            int idx = sfm.AddSpatialFieldPrimitive( face, Transform.Identity );
+
+            IList<UV> uvPts = new List<UV>();
+            List<double> doubleList = new List<double>();
+            IList<ValueAtPoint> valList = new List<ValueAtPoint>();
+            BoundingBoxUV bb = face.GetBoundingBox();
+            uvPts.Add( bb.Min );
+            doubleList.Add( value );
+            valList.Add( new ValueAtPoint( doubleList ) );
+            FieldDomainPointsByUV pnts = new FieldDomainPointsByUV( uvPts );
+            FieldValues vals = new FieldValues( valList );
+
+            sfm.UpdateSpatialFieldPrimitive( idx, pnts, vals, schemaId );
+          }
+          
+          UIDocument uidoc = new UIDocument(doc);
+          uidoc.RefreshActiveView();
+        }
+		
+		private static void CreateAVFDisplayStyle(Document doc, View view)
+        {
+            Transaction t = new Transaction(doc, "Create AVF style");
+            t.Start();
+            AnalysisDisplayColoredSurfaceSettings coloredSurfaceSettings = new AnalysisDisplayColoredSurfaceSettings();
+            coloredSurfaceSettings.ShowGridLines = true;
+            AnalysisDisplayColorSettings colorSettings = new AnalysisDisplayColorSettings();
+            AnalysisDisplayLegendSettings legendSettings = new AnalysisDisplayLegendSettings();
+            legendSettings.ShowLegend = false;
+            string name = "Paint Solid";
+            AnalysisDisplayStyle analysisDisplayStyle = new FilteredElementCollector(doc).OfClass(typeof(AnalysisDisplayStyle)).Cast<AnalysisDisplayStyle>().FirstOrDefault(q => q.Name == name);
+            if (analysisDisplayStyle == null)
+                analysisDisplayStyle = AnalysisDisplayStyle.CreateAnalysisDisplayStyle(doc, name, coloredSurfaceSettings, colorSettings, legendSettings);
+
+            view.AnalysisDisplayStyleId = analysisDisplayStyle.Id;
+            t.Commit();
+        }				        
+				 

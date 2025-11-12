@@ -1,0 +1,27 @@
+		public void selectFace()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = uidoc.Document;
+			Reference myRef = uidoc.Selection.PickObject(ObjectType.Face);
+			Element e = doc.GetElement(myRef);
+			
+			GeometryObject geomObj = e.GetGeometryObjectFromReference(myRef);
+			
+			Face f = geomObj as Face;
+			
+			TaskDialog.Show("Element Info",e.Name + Environment.NewLine + e.Id + Environment.NewLine + f.Area);
+		}
+		
+		public void selectEdge()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = uidoc.Document;
+			Reference myRef = uidoc.Selection.PickObject(ObjectType.Edge);
+			Element e = doc.GetElement(myRef);
+			
+			GeometryObject geomObj = e.GetGeometryObjectFromReference(myRef);
+			
+			Edge edge = geomObj as Edge;
+			
+			TaskDialog.Show("Element Info",e.Name + Environment.NewLine + e.Id + Environment.NewLine + edge.ApproximateLength);
+		}

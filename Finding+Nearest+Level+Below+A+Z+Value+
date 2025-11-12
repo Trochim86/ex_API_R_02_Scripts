@@ -1,0 +1,27 @@
+public void nearestBelowWithForeach()
+{
+	Document doc = this.ActiveUIDocument.Document;
+	double z = 22.5;
+	Level nearestLevelBelow = null;
+	foreach (Level level in new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>())
+	{
+		// initialize a value for nearestLevelBelow for the first time through the loop
+		if (nearestLevelBelow == null)
+		{
+			nearestLevelBelow = level;
+			continue;
+		}
+		
+		if (level.Elevation <= z && level.Elevation > nearestLevelBelow.Elevation)
+			nearestLevelBelow = level;
+	}
+	TaskDialog.Show("Level", nearestLevelBelow.Name + ", " + nearestLevelBelow.Elevation);
+}
+
+public void nearestBelowWithLINQ()
+{
+	Document doc = this.ActiveUIDocument.Document;
+	double z = 22.5;
+	Level nearestLevelBelow = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().Where(q => q.Elevation <= z).OrderByDescending(q => q.Elevation).First();
+	TaskDialog.Show("Level", nearestLevelBelow.Name + ", " + nearestLevelBelow.Elevation);
+}

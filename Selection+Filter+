@@ -1,0 +1,41 @@
+		public void selectElementWithFilter()
+		{
+			UIDocument uidoc = this.ActiveUIDocument;
+			Document doc = uidoc.Document;
+			
+			Reference myRefWall = uidoc.Selection.PickObject(ObjectType.Element, new GenericSelectionFilter("Walls"), "Select a wall");
+			Reference myRefFloor = uidoc.Selection.PickObject(ObjectType.Element, new GenericSelectionFilter("Floors"), "Select a floor");
+			
+//			Element e = doc.GetElement(myRef);
+//			
+//			string designOptionName = "<none>";
+//			if (e.DesignOption != null)
+//			{
+//				designOptionName = e.DesignOption.Name;
+//			}
+//			
+//			TaskDialog.Show("Element Info",e.Name + Environment.NewLine + e.Id + "\n" + designOptionName);
+
+		}
+		
+		public class GenericSelectionFilter : ISelectionFilter
+		{
+			static string CategoryName = "";
+			
+			public GenericSelectionFilter(string name)
+			{
+				CategoryName = name;
+			}
+			
+			public bool AllowElement(Element e)
+			{
+				if (e.Category.Name == CategoryName)
+					return true;
+				
+				return false;
+			}
+			public bool AllowReference(Reference r, XYZ point)
+			{
+				return true;
+			}
+		}

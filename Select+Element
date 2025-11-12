@@ -1,0 +1,18 @@
+public void selectElement()
+{
+	UIDocument uidoc = this.ActiveUIDocument;
+	Document doc = uidoc.Document;
+	
+	Reference myRef = uidoc.Selection.PickObject(ObjectType.Element);
+	
+	Element e = doc.GetElement(myRef);
+	
+	string designOptionName = "<none>";
+	if (e.DesignOption != null)
+	{
+		designOptionName = e.DesignOption.Name;
+	}
+	
+	TaskDialog.Show("Element Info",e.Name + Environment.NewLine + e.Id + "\n" + designOptionName);
+
+}

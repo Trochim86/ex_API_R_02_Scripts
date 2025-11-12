@@ -1,0 +1,59 @@
+		public void MakeLines()
+		{
+			Document doc = this.ActiveUIDocument.Document;
+			using (Transaction t = new Transaction(doc, "Make Lines"))
+			{
+				t.Start();
+				MakeLine(doc, new XYZ(10,0,0), new XYZ(40,0,0));
+				MakeLine(doc, new XYZ(0,10,0), new XYZ(0,20,0));
+				MakeLine(doc, new XYZ(10,50,10), new XYZ(30,10,30));
+			    MakeLine(doc, XYZ.Zero, XYZ.Zero);
+				t.Commit();
+			}
+		}
+		
+		private ModelLine MakeLine(Document doc, XYZ ptA, XYZ ptB)
+		{
+			ModelLine modelLine = null;
+			double distance = ptA.DistanceTo(ptB);
+			if (distance < 0.01)
+			{
+				TaskDialog.Show("Error", "distance = " + distance);
+				return modelLine;
+			}
+			
+	         // compute vector that is normal to the vectors of the two input points
+	         XYZ norm = ptA.CrossProduct(ptB);
+	         if (norm.GetLength() == 0)
+	         {
+	         	XYZ aSubB = ptA.Subtract(ptB);
+	         	XYZ aSubBcrossZ = aSubB.CrossProduct(XYZ.BasisZ);
+	         	double crossLength = aSubBcrossZ.GetLength();
+	         	if (crossLength == 0)
+	         		norm = XYZ.BasisY;
+	         	else
+		         	norm = XYZ.BasisZ;
+	         }
+	         
+	         TaskDialog.Show("Info",
+	                         ptA.ToString() + "\n" +
+	                         ptB.ToString() + 
+	                         "\nCross = " + ptA.CrossProduct(ptB) +
+	                         "\nNormal = " + norm.ToString());
+	         
+	         // create sketch plane
+	         Plane plane = doc.Application.Create.NewPlane(norm, ptB);
+	         SketchPlane skplane = SketchPlane.Create(doc, plane);
+	         
+	         Line line = Line.CreateBound(ptA, ptB);
+	         
+	         if (doc.IsFamilyDocument)
+	         	modelLine = doc.FamilyCreate.NewModelCurve(line, skplane) as ModelLine;
+	         else
+	         	modelLine = doc.Create.NewModelCurve(line, skplane) as ModelLine;
+	         
+	         if (modelLine == null)
+	         	TaskDialog.Show("Error", "Model line = null");
+	         
+	         return modelLine;
+	      }

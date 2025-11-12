@@ -1,0 +1,10 @@
+[Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.ReadOnly)]
+public class ShowADialog : IExternalCommand
+{
+	static AddInId appId = new AddInId(new Guid("5CE34AFE-E1AC-446C-8BBB-F6BE4AF892CB"));
+	public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elementSet)
+	{
+		TaskDialog.Show("hello", "I am an external command");
+		return Result.Succeeded;
+	}
+}

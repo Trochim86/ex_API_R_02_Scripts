@@ -1,0 +1,88 @@
+		public void ExtensibleStorage_SetData()
+		{			
+			string schemaName = "PurchasingInfo";
+			
+			// check to see if schema exists
+			Schema mySchema = Schema.ListSchemas().FirstOrDefault(q => q.SchemaName == schemaName);
+			
+			// if schema doesn't exist, create it
+			if (mySchema == null)
+			{
+				Guid myGuid = new Guid("1f5f9bf4-8760-457f-80e6-348740730775");
+				SchemaBuilder sb = new SchemaBuilder(myGuid);
+				sb.SetSchemaName(schemaName);
+				
+				// add fields (properties) to schema, defining the name and data type for each field
+				FieldBuilder fbCost = sb.AddSimpleField("Cost",typeof(Int32));
+				FieldBuilder fbShippingWeight = sb.AddSimpleField("ShippingWeight",typeof(double));
+				// set the Unit Type of the Shipping Weight
+				fbShippingWeight.SetUnitType(UnitType.UT_Mass);
+				
+				// conclude the creation of the schema
+				mySchema = sb.Finish();
+			}
+			
+			// create entity of schema (like an instance of a class)
+			Entity myEntity = new Entity(mySchema);
+			
+			// get the fields from the schema
+			Field myCostField = mySchema.GetField("Cost");
+			Field myShipWeightField = mySchema.GetField("ShippingWeight");
+			
+			// set value for this entity for each field
+			myEntity.Set<Int32>(myCostField, 125);
+			myEntity.Set<double>(myShipWeightField, 1, DisplayUnitType.DUT_KILOGRAMS_MASS);
+		
+			// prompt user to select an element
+			Document doc = this.ActiveUIDocument.Document;
+			UIDocument uidoc = this.ActiveUIDocument;
+			Element element = doc.GetElement(uidoc.Selection.PickObject(ObjectType.Element));
+			
+			// store the data in the element
+			using (Transaction t = new Transaction(doc,"Store Data"))
+			{
+				t.Start();
+				element.SetEntity(myEntity);
+				t.Commit();
+			}
+		}
+		
+		// add a using statement for the Autodesk.Revit.DB.ExtensibleStorage namespace
+		public void ExtensibleStorage_GetData()
+		{
+			// get the schema with ListSchemas
+			string schemaName = "PurchasingInfo";
+			Schema mySchema = Schema.ListSchemas().FirstOrDefault(q => q.SchemaName == schemaName);
+			
+			// diagnostics in the event that the desired schema was not found
+			if (mySchema == null)
+			{
+				string allSchema = "";
+				foreach (Schema s in Schema.ListSchemas())
+				{
+					allSchema += s.SchemaName + Environment.NewLine;
+				}
+				TaskDialog.Show("error","Schema not found " + schemaName);
+				TaskDialog.Show("All Schemas",allSchema);
+				return;
+			}
+			
+			// get the fields from the schema
+			Field myCostField = mySchema.GetField("Cost");
+			Field myShipWeightField = mySchema.GetField("ShippingWeight");
+			
+			// prompt user to select an element
+			Document doc = this.ActiveUIDocument.Document;
+			UIDocument uidoc = this.ActiveUIDocument;
+			Element element = doc.GetElement(uidoc.Selection.PickObject(ObjectType.Element));
+			
+			// get the entity from the element
+			Entity myEntity = element.GetEntity(mySchema);
+			
+			// get the data from the entity
+			Int32 cost = myEntity.Get<Int32>("Cost");
+			double weight = myEntity.Get<double>(myShipWeightField, DisplayUnitType.DUT_POUNDS_MASS);
+			
+			TaskDialog.Show(schemaName,cost + Environment.NewLine + weight);
+		}
+		

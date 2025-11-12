@@ -1,0 +1,34 @@
+		// registering the event would typically be done during startup of an external application
+		// but for the sake of simplicity in this example it will be its own command
+		public void dontSaveOverCentral_Register()
+		{
+			this.Application.DocumentSavingAs += new EventHandler<DocumentSavingAsEventArgs>(dontSaveOverCentral);
+		}
+		
+		// need to add "using Autodesk.Revit.DB.Events"
+		private void dontSaveOverCentral(object sender, DocumentSavingAsEventArgs args)
+		{
+			Document doc = args.Document;
+			
+			// if not workshared don't do anything
+			if (!doc.IsWorkshared)
+				return;
+			
+			string pathToSave = args.PathName; // Target path to which the document is to be saved.
+			
+			ModelPath centralModelPath = doc.GetWorksharingCentralModelPath(); //Gets the central model path of the worksharing model. 
+			string centralPath = ModelPathUtils.ConvertModelPathToUserVisiblePath(centralModelPath);
+			
+			if (pathToSave == centralPath)
+			{
+				if (args.Cancellable) // This event is cancellable, except when it is raised during close of the application. 
+				{
+					TaskDialog.Show("Alert","Save Cancelled. Do not save the local file on the central file.\n" + pathToSave);
+					args.Cancel();
+				}
+				else // should never happen
+				{
+					TaskDialog.Show("Alert","Save cannot be Cancelled. Local file being saved on the central file.\n" + pathToSave);
+				}
+			}
+		}

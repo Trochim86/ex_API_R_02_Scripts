@@ -1,0 +1,40 @@
+[Autodesk.Revit.Attributes.Transaction(Autodesk.Revit.Attributes.TransactionMode.Manual)]
+public class basicForm : IExternalCommand
+{
+    static AddInId appId = new AddInId(new Guid("1CE34AFE-E1AC-446C-8BBB-F6BE4AF892CB"));
+    public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elementSet)
+    {
+        UIDocument uidoc = commandData.Application.ActiveUIDocument;
+        Document doc = uidoc.Document;
+        Element e = doc.GetElement(uidoc.Selection.PickObject(ObjectType.Element));
+
+        double distance = 0;
+        bool isHoriz = false;
+
+        using (myNewForm thisForm = new myNewForm())
+        {
+            thisForm.ShowDialog();
+            if (thisForm.DialogResult == System.Windows.Forms.DialogResult.Cancel)
+            {
+                return Result.Cancelled;
+            }
+            distance = thisForm.getDistance();
+            isHoriz = thisForm.isHoriztonal();
+        }
+
+        XYZ moveVector = null;
+        if (isHoriz)
+            moveVector = XYZ.BasisX.Multiply(distance);
+        else
+            moveVector = XYZ.BasisY.Multiply(distance);
+
+        using (Transaction t = new Transaction(doc, "Move Object"))
+        {
+            t.Start();
+            ElementTransformUtils.MoveElement(doc, e.Id, moveVector);
+            t.Commit();
+        }
+
+        return Result.Succeeded;
+    }
+}

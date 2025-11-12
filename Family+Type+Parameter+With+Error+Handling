@@ -1,0 +1,36 @@
+public void newtype()
+{
+	Document doc = this.ActiveUIDocument.Document;
+	using (Transaction t = new Transaction(doc, "family test"))
+	{
+		t.Start();
+		FamilyManager mgr = doc.FamilyManager;
+		
+		
+		string parameterName = "New Parameter";
+		
+		// get the family parameter with this name, if it exists
+		FamilyParameter param = mgr.Parameters.Cast<FamilyParameter>().FirstOrDefault(q => q.Definition.Name == parameterName);
+		// FirstOrDefault returns null if the parameter doesn't exist - in that case, create the family parameter
+		if (param == null)
+		{
+			param = mgr.AddParameter("New Parameter", BuiltInParameterGroup.PG_DATA, ParameterType.Text, false);
+		}
+		
+		for (int i = 1; i < 5; i++)
+		{
+			string newTypeName = i.ToString();
+			
+			// check if a family type exists with this name
+			FamilyType newType = mgr.Types.Cast<FamilyType>().FirstOrDefault(q => q.Name == newTypeName);
+			// FirstOrDefault returns null if the FamilyType does not exist - in that case, create the FamilyType
+			if (newType == null)
+				newType = mgr.NewType(i.ToString());
+			
+			mgr.CurrentType = newType;
+			mgr.Set(param, "this value " + i);
+		}
+		
+		t.Commit();
+	}
+}
